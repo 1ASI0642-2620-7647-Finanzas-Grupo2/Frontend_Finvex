@@ -33,14 +33,19 @@ export default function EstadoCuentaView() {
   if (error) return <ErrorState message={error} onRetry={clienteId ? load : undefined} />;
   if (!state) return <Loading text="Cargando tu estado de cuenta..." />;
   const capital = state.compras.reduce((s, x) => s + x.capitalPendiente, 0);
-  const interest = state.compras.reduce((s, x) => s + x.interesCompensatorio, 0);
+  // CORRECCION 2, 3 y 4: distinguir interes pendiente, exigible y costo original del financiamiento.
+  // CODIGO ANTERIOR: const interest = state.compras.reduce((s, x) => s + x.interesCompensatorio, 0);
+  const interestDue = state.compras.reduce((s, x) => s + x.interesCompensatorio, 0);
+  const interestPending = state.compras.reduce((s, x) => s + (x.cuotas?.length
+    ? x.cuotas.reduce((sum, cuota) => sum + cuota.interes, 0)
+    : (x.interesTotalFinanciamiento ?? x.interesCompensatorio)), 0);
   const late = state.compras.reduce((s, x) => s + x.interesMoratorio, 0);
   const enMora = late > 0 || state.compras.some((c) => c.estado === 'Mora');
   return (
     <div>
       <section className={`rounded-3xl p-4 text-white shadow-lg sm:p-6 ${enMora ? 'bg-rose-600' : 'bg-indigo-600'}`}>
         <p className="flex items-center gap-1.5 text-sm text-white/80">
-          Total a pagar
+          {(state.exigibleHoy ?? 0) > 0 ? 'Total exigible hoy' : state.totalExigible > 0 ? 'Próximo pago previsto' : 'Sin pagos pendientes'}
           <HelpTip text={HELP.montoPago} />
         </p>
         <p className="mt-2 break-words text-3xl font-black tabular-nums sm:text-4xl">{formatCurrency(state.totalExigible, state.moneda)}</p>
@@ -53,9 +58,12 @@ export default function EstadoCuentaView() {
           <span className="rounded-full bg-white/15 px-3 py-1 font-semibold text-white">{enMora ? 'En mora' : 'Al día'}</span>
         </div>
       </section>
-      <div className="mt-5 grid gap-2 min-[375px]:grid-cols-3">
-        <Summary label="Capital" value={capital} moneda={state.moneda} />
-        <Summary label="Interés" help={HELP.interesCompensatorio} value={interest} moneda={state.moneda} />
+      <div className="mt-5 grid gap-2 grid-cols-2 sm:grid-cols-4">
+        <Summary label="Capital pendiente" value={capital} moneda={state.moneda} />
+        {/* CORRECCION 2: el resumen anterior solo mostraba el interes exigible.
+            CODIGO ANTERIOR: <Summary label="Interés" help={HELP.interesCompensatorio} value={interest} moneda={state.moneda} /> */}
+        <Summary label="Interés pendiente" help="Suma de los intereses de las cuotas pendientes. La gracia capitalizada ya forma parte del capital." value={interestPending} moneda={state.moneda} />
+        <Summary label={(state.exigibleHoy ?? 0) > 0 ? "Interés exigible hoy" : "Interés del próximo pago"} help={HELP.interesCompensatorio} value={interestDue} moneda={state.moneda} />
         <Summary label="Mora" help={HELP.interesMoratorio} value={late} moneda={state.moneda} danger />
       </div>
       <section className="mt-8">
@@ -77,6 +85,7 @@ export default function EstadoCuentaView() {
                     <p className="text-xs text-slate-500">Capital pendiente {formatCurrency(item.capitalPendiente, state.moneda)}</p>
                   </div>
                   <div className="ml-14 w-full text-left sm:ml-0 sm:w-auto sm:text-right">
+                    <p className="text-xs text-slate-500">{(state.exigibleHoy ?? 0) > 0 ? "Exigible hoy" : "Pago previsto"}</p>
                     <b className="tabular-nums">{formatCurrency(item.totalExigible, state.moneda)}</b>
                     <div className="mt-1">
                       <EstadoBadge estado={estadoCompra(item)} />
@@ -84,6 +93,19 @@ export default function EstadoCuentaView() {
                   </div>
                   {item.cuotas?.length ? open === item.compraId ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" /> : null}
                 </button>
+                {/* CORRECCION 3 y 4: antes no se mostraba el costo original ni la gracia en la vista del cliente. */}
+                {item.precioOriginal != null && item.totalFinanciamiento != null && (
+                  <dl className="mx-4 mb-4 grid grid-cols-2 gap-3 rounded-xl bg-indigo-50 p-3 text-sm sm:grid-cols-4">
+                    {([
+                      ['Precio original', item.precioOriginal],
+                      ['Interés de gracia', item.interesGracia ?? 0],
+                      ['Interés total del financiamiento', item.interesTotalFinanciamiento ?? 0],
+                      ['Total financiado sin mora', item.totalFinanciamiento]
+                    ] as const).map(([label, value]) => (
+                      <div key={label}><dt className="text-xs text-slate-600">{label}</dt><dd className="mt-1 font-bold tabular-nums">{formatCurrency(value, state.moneda)}</dd></div>
+                    ))}
+                  </dl>
+                )}
                 {open === item.compraId && item.cuotas && item.cuotas.length > 0 && (
                   <div className="border-t bg-slate-50 px-2 py-3">
                     <CuotasTable cuotas={item.cuotas} moneda={state.moneda} />
