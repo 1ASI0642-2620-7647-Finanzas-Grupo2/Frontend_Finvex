@@ -5,7 +5,7 @@ import { api } from '../api/axios';
 import { Button, HelpTip, Input } from './ui';
 import type { Moneda, PagoRequest, PagoResponse } from '../types';
 import { getErrorMessage } from '../utils/errors';
-import { formatCurrency, formatDate, round2, toApiDateTime, toDateInput } from '../utils/format';
+import { formatCurrency, formatDate, round2, toDateInput } from '../utils/format';
 import { HELP } from '../utils/help';
 
 export interface PagoRegistrado extends PagoResponse {
@@ -68,7 +68,7 @@ export default function PagoForm({
   onClose
 }: PagoFormProps) {
   const [monto, setMonto] = useState(totalExigible.toFixed(2));
-  const [fecha, setFecha] = useState('');
+  const fecha = toDateInput();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [exacto, setExacto] = useState<string | null>(null);
@@ -76,8 +76,7 @@ export default function PagoForm({
 
   const hayExigibleHoy = exigibleHoy > 0;
   const fechaVencimiento = fechaProximoPago?.slice(0, 10);
-  const pagoAntesDelVencimiento =
-    !hayExigibleHoy && !!fechaVencimiento && !!fecha && fecha < fechaVencimiento;
+
 
   const limpiarError = () => {
     setError('');
@@ -96,7 +95,7 @@ export default function PagoForm({
 
     setSaving(true);
     try {
-      const body: PagoRequest = { monto: value, fechaPago: toApiDateTime(fecha) };
+      const body: PagoRequest = { monto: value };
       const { data } = await api.post<PagoResponse>(`/api/clientes/${clienteId}/pagos`, body);
       const pago: PagoRegistrado = {
         ...data,
@@ -153,7 +152,7 @@ export default function PagoForm({
         <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-800">
           No existen montos exigibles hoy. El próximo vencimiento es el{' '}
           <strong>{formatDate(fechaVencimiento)}</strong>.
-          Si introduces una fecha futura para simular el pago, el sistema registrará esa operación en la base de datos.
+          El pago real solo puede registrarse cuando exista un monto exigible hoy.
         </p>
       )}
 
@@ -172,19 +171,9 @@ export default function PagoForm({
         help={HELP.fechaPago}
         type="date"
         value={fecha}
-        onChange={(event) => { setFecha(event.target.value); limpiarError(); }}
+        disabled
       />
 
-      {fecha && fecha !== toDateInput() && (
-        <p className="text-xs text-amber-700">
-          Con otra fecha el importe exacto puede variar; si no coincide, el servidor te indicará el importe correcto.
-        </p>
-      )}
-      {pagoAntesDelVencimiento && (
-        <p className="text-xs text-amber-700">
-          La fecha seleccionada es anterior al próximo vencimiento y puede no tener montos exigibles.
-        </p>
-      )}
 
       {error && (
         <div role="alert" className="rounded-xl bg-rose-50 p-3 text-sm text-rose-700">
@@ -205,7 +194,7 @@ export default function PagoForm({
         <Button type="button" variant="secondary" onClick={onClose} className="flex-1">
           Cancelar
         </Button>
-        <Button loading={saving} type="submit" className="flex-1">
+        <Button loading={saving} disabled={!hayExigibleHoy} type="submit" className="flex-1">
           Confirmar pago
         </Button>
       </div>

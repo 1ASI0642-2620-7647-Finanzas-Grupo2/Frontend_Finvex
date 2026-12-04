@@ -42,6 +42,10 @@ export interface Compra {
   compraId: number;
   producto: string;
   capitalPendiente: number;
+  precioOriginal?: number;
+  interesGracia?: number;
+  interesTotalFinanciamiento?: number;
+  totalFinanciamiento?: number;
   interesCompensatorio: number;
   interesMoratorio: number;
   totalExigible: number;
