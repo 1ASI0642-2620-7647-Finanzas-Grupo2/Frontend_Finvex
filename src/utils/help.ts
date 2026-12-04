@@ -9,7 +9,9 @@ export const HELP = {
   moneda: 'Moneda en la que se otorga el crédito: soles (S/) o dólares (US$).',
   tipoTasa: 'TEA vs Nominal: la efectiva anual (TEA) ya incluye la capitalización; la nominal anual (TNA) no. El sistema convierte ambas a tasa mensual (TEM) con año comercial de 360 días.',
   tasaCompensatoria: 'Interés anual que paga el cliente por usar el crédito. Escríbela en %, por ejemplo 36 para 36 %.',
-  tasaMoratoria: 'Interés anual por los días de atraso. Puede ser 0; en ese caso el motor usa la tasa compensatoria para calcular la mora.',
+  // CORRECCION 7: informar el tratamiento de la mora cero y los limites legales.
+  // CODIGO ANTERIOR: tasaMoratoria: 'Interés anual por los días de atraso. Puede ser 0; en ese caso el motor usa la tasa compensatoria para calcular la mora.',
+  tasaMoratoria: 'Interés anual por los días de atraso. Si es 0, no se pacta mora. Debe respetar el límite del BCRP de la moneda y vigencia.',
   diaCorte: 'Día del mes en que se cierra el ciclo y se agrupan las compras para el listado de pago. Debe ser un entero entre 1 y 28.',
   diaPago: 'Día del mes en que vence lo exigible del ciclo. Debe ser un entero entre 1 y 28; desde el día siguiente corre la mora.',
   maxMeses: 'Plazo máximo en meses que el cliente puede elegir al comprar en cuotas (1 a 36).',

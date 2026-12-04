@@ -34,6 +34,9 @@ export function CuotasTable({ cuotas, moneda }: { cuotas: Cuota[]; moneda?: Mone
 export function ComprasList({ compras, moneda }: { compras: Compra[]; moneda?: Moneda }) {
   const [expanded, setExpanded] = useState<number | null>(null);
   return <div className="space-y-4 p-4 sm:p-5">{compras.map(item => {
+    // CORRECCION 2, 3 y 4: separar costo total, gracia y precio del interes exigible.
+    // CODIGO ANTERIOR: ['Interés', item.interesCompensatorio, HELP.interesCompensatorio]
+    // El resumen anterior solo mostraba capital pendiente, interes exigible y mora.
     const hasCuotas = !!item.cuotas?.length;
     const open = expanded === item.compraId;
     const panelId = `cronograma-${item.compraId}`;

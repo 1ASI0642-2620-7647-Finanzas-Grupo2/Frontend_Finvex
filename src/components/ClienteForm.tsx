@@ -137,10 +137,15 @@ export default function ClienteForm({ cliente, onSaved, onCancel }: { cliente?: 
         <option value="Nominal">Nominal anual (TNA)</option>
       </Select>
       <div className="hidden sm:block" />
+      {/* CORRECCION 1: paso de 0.0001 a 0.0000001 en porcentajes.
+          CODIGO ANTERIOR: min="0.0001" step="0.0001". */}
       <Input label="Tasa compensatoria anual (%)" help={HELP.tasaCompensatoria} type="number" min="0.0000001" step="0.0000001" value={form.tasaCompensatoria} onChange={set('tasaCompensatoria')} placeholder="Ej. 36" required />
       <div>
         <Input label="Tasa moratoria anual (%)" help={HELP.tasaMoratoria} type="number" min="0" step="0.0000001" value={form.tasaMoratoria} onChange={set('tasaMoratoria')} placeholder="Ej. 12" required />
-        {Number(form.tasaMoratoria) === 0 && <p className="mt-2 rounded-lg bg-indigo-50 px-3 py-2 text-xs leading-5 text-indigo-800">Si la tasa moratoria es 0, el sistema utiliza la tasa compensatoria para calcular la mora{form.tasaCompensatoria ? ` (${form.tasaCompensatoria} % anual, tipo ${form.tipoTasa.toLowerCase()})` : ''}.</p>}
+        {/* CORRECCION 7: cero no sustituye la mora por la tasa compensatoria.
+            CODIGO ANTERIOR: Si la tasa moratoria es 0, el sistema utiliza la tasa compensatoria para calcular la mora. */}
+        {Number(form.tasaMoratoria) === 0 && <p className="mt-2 rounded-lg bg-indigo-50 px-3 py-2 text-xs leading-5 text-indigo-800">Una tasa moratoria de 0 % significa que no se pactó interés moratorio.</p>}
+        <p className="mt-2 text-xs text-slate-600">El servidor valida los topes del BCRP según la moneda, el tipo de tasa y la vigencia. Del 01/11/2026 al 30/04/2027: compensatoria máxima TEA 114.68 % PEN / 103.14 % USD; moratoria máxima TEA 17.202 % PEN / 15.471 % USD.</p>
       </div>
       <Input label="Día de corte" help={HELP.diaCorte} type="number" min="1" max="28" step="1" value={form.diaCorte} onChange={set('diaCorte')} required />
       <Input label="Día de pago" help={HELP.diaPago} type="number" min="1" max="28" step="1" value={form.diaPago} onChange={set('diaPago')} required />

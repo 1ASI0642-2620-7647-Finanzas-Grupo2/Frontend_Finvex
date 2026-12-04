@@ -68,6 +68,8 @@ export default function PagoForm({
   onClose
 }: PagoFormProps) {
   const [monto, setMonto] = useState(totalExigible.toFixed(2));
+  // CORRECCION 5: el pago real usa la fecha actual del servidor (Lima).
+  // CODIGO ANTERIOR: const [fecha, setFecha] = useState('');
   const fecha = toDateInput();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -95,6 +97,8 @@ export default function PagoForm({
 
     setSaving(true);
     try {
+      // CORRECCION 5: no enviar fechas editables que puedan omitir mora.
+      // CODIGO ANTERIOR: const body: PagoRequest = { monto: value, fechaPago: toApiDateTime(fecha) };
       const body: PagoRequest = { monto: value };
       const { data } = await api.post<PagoResponse>(`/api/clientes/${clienteId}/pagos`, body);
       const pago: PagoRegistrado = {
@@ -194,6 +198,8 @@ export default function PagoForm({
         <Button type="button" variant="secondary" onClick={onClose} className="flex-1">
           Cancelar
         </Button>
+        {/* CORRECCION 6: solo confirmar si existe deuda exigible hoy.
+            CODIGO ANTERIOR: <Button loading={saving} type="submit" className="flex-1"> */}
         <Button loading={saving} disabled={!hayExigibleHoy} type="submit" className="flex-1">
           Confirmar pago
         </Button>
