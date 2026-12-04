@@ -33,8 +33,6 @@ export default function EstadoCuentaView() {
   if (error) return <ErrorState message={error} onRetry={clienteId ? load : undefined} />;
   if (!state) return <Loading text="Cargando tu estado de cuenta..." />;
   const capital = state.compras.reduce((s, x) => s + x.capitalPendiente, 0);
-  // CORRECCION 2, 3 y 4: distinguir interes pendiente, exigible y costo original del financiamiento.
-  // CODIGO ANTERIOR: const interest = state.compras.reduce((s, x) => s + x.interesCompensatorio, 0);
   const interestDue = state.compras.reduce((s, x) => s + x.interesCompensatorio, 0);
   const interestPending = state.compras.reduce((s, x) => s + (x.cuotas?.length
     ? x.cuotas.reduce((sum, cuota) => sum + cuota.interes, 0)
@@ -60,8 +58,6 @@ export default function EstadoCuentaView() {
       </section>
       <div className="mt-5 grid gap-2 grid-cols-2 sm:grid-cols-4">
         <Summary label="Capital pendiente" value={capital} moneda={state.moneda} />
-        {/* CORRECCION 2: el resumen anterior solo mostraba el interes exigible.
-            CODIGO ANTERIOR: <Summary label="Interés" help={HELP.interesCompensatorio} value={interest} moneda={state.moneda} /> */}
         <Summary label="Interés pendiente" help="Suma de los intereses de las cuotas pendientes. La gracia capitalizada ya forma parte del capital." value={interestPending} moneda={state.moneda} />
         <Summary label={(state.exigibleHoy ?? 0) > 0 ? "Interés exigible hoy" : "Interés del próximo pago"} help={HELP.interesCompensatorio} value={interestDue} moneda={state.moneda} />
         <Summary label="Mora" help={HELP.interesMoratorio} value={late} moneda={state.moneda} danger />
@@ -93,7 +89,6 @@ export default function EstadoCuentaView() {
                   </div>
                   {item.cuotas?.length ? open === item.compraId ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" /> : null}
                 </button>
-                {/* CORRECCION 3 y 4: antes no se mostraba el costo original ni la gracia en la vista del cliente. */}
                 {item.precioOriginal != null && item.totalFinanciamiento != null && (
                   <dl className="mx-4 mb-4 grid grid-cols-2 gap-3 rounded-xl bg-indigo-50 p-3 text-sm sm:grid-cols-4">
                     {([

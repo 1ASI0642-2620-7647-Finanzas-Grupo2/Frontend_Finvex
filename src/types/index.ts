@@ -42,7 +42,6 @@ export interface Compra {
   compraId: number;
   producto: string;
   capitalPendiente: number;
-  // CORRECCION 2, 3 y 4: antes no existian campos de costo total, gracia y precio original.
   precioOriginal?: number;
   interesGracia?: number;
   interesTotalFinanciamiento?: number;
