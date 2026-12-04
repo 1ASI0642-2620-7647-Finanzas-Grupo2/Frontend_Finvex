@@ -137,9 +137,9 @@ export default function ClienteForm({ cliente, onSaved, onCancel }: { cliente?: 
         <option value="Nominal">Nominal anual (TNA)</option>
       </Select>
       <div className="hidden sm:block" />
-      <Input label="Tasa compensatoria anual (%)" help={HELP.tasaCompensatoria} type="number" min="0.0001" step="0.0001" value={form.tasaCompensatoria} onChange={set('tasaCompensatoria')} placeholder="Ej. 36" required />
+      <Input label="Tasa compensatoria anual (%)" help={HELP.tasaCompensatoria} type="number" min="0.0000001" step="0.0000001" value={form.tasaCompensatoria} onChange={set('tasaCompensatoria')} placeholder="Ej. 36" required />
       <div>
-        <Input label="Tasa moratoria anual (%)" help={HELP.tasaMoratoria} type="number" min="0" step="0.0001" value={form.tasaMoratoria} onChange={set('tasaMoratoria')} placeholder="Ej. 12" required />
+        <Input label="Tasa moratoria anual (%)" help={HELP.tasaMoratoria} type="number" min="0" step="0.0000001" value={form.tasaMoratoria} onChange={set('tasaMoratoria')} placeholder="Ej. 12" required />
         {Number(form.tasaMoratoria) === 0 && <p className="mt-2 rounded-lg bg-indigo-50 px-3 py-2 text-xs leading-5 text-indigo-800">Si la tasa moratoria es 0, el sistema utiliza la tasa compensatoria para calcular la mora{form.tasaCompensatoria ? ` (${form.tasaCompensatoria} % anual, tipo ${form.tipoTasa.toLowerCase()})` : ''}.</p>}
       </div>
       <Input label="Día de corte" help={HELP.diaCorte} type="number" min="1" max="28" step="1" value={form.diaCorte} onChange={set('diaCorte')} required />

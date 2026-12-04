@@ -12,7 +12,7 @@ export const toDateInput = (date: Date = new Date()): string => `${date.getFullY
 export const toDateTimeInput = (date: Date = new Date()): string => `${toDateInput(date)}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 export const toApiDateTime = (value: string): string | undefined => { if (!value) return undefined; if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return `${value}T00:00:00`; return /T\d{2}:\d{2}$/.test(value) ? `${value}:00` : value; };
 export const toTimeSpan = (value: string): string | undefined => (!value ? undefined : /^\d{2}:\d{2}$/.test(value) ? `${value}:00` : value);
-export const toPercent = (fraction: number): number => Math.round(fraction * 100 * 10000) / 10000;
-export const fromPercent = (percent: number): number => Math.round((percent / 100) * 1e8) / 1e8;
-export const formatPercent = (fraction: number): string => `${toPercent(fraction).toLocaleString('es-PE', { maximumFractionDigits: 4 })} %`;
+export const toPercent = (fraction: number): number => Math.round(fraction * 100 * 1e7) / 1e7;
+export const fromPercent = (percent: number): number => Math.round((percent / 100) * 1e9) / 1e9;
+export const formatPercent = (fraction: number): string => `${toPercent(fraction).toLocaleString('es-PE', { maximumFractionDigits: 7 })} %`;
 export const formatWallClock = (value: string): string => { const m = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?/.exec(value); return m ? formatDateTime(new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4] ?? 0), Number(m[5] ?? 0), Number(m[6] ?? 0)).toISOString()) : value; };
